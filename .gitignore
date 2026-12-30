@@ -1,0 +1,33 @@
+# Only project code, public-facing docs and the exported cover are candidates.
+*
+!/.gitignore
+!/README.md
+!/ARCHITECTURE.md
+!/pyproject.toml
+!/src/
+!/src/briefcast/
+!/src/briefcast/**/
+!/src/briefcast/**/*.py
+!/ops/
+!/ops/*.py
+!/tools/
+!/tools/*.py
+!/tests/
+!/tests/test_*.py
+!/artwork/
+!/artwork/technology.jpg
+
+# Never include machine-specific settings or QR assets.
+*secret*.py
+*credential*.py
+*.local.py
+local_*.py
+*[Qq][Rr]*.*
+__pycache__/
+
+# Local settings and private key material disguised as source files.
+*.private.py
+private_config.py
+*password*.py
+*private_key*.py
+*.env.py
