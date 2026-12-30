@@ -6,7 +6,9 @@
 
 BriefCast turns a day of technology reporting into personalised audio briefings. A listener subscribes once in Apple Podcasts. Each morning, the production workflow checks approved sources, groups related headlines and publishes only episodes that pass evidence, script and audio checks.
 
-**Portfolio edition.** This snapshot includes the Python implementation, architecture diagrams and offline tests. It excludes production credentials, publisher endpoints, private preferences, subscriber links and generated media.
+> **Public preview only.** I deploy the production application to AWS from a separate private repository.
+
+This snapshot includes the Python implementation, architecture diagrams and offline tests. It excludes production credentials, publisher endpoints, private preferences, subscriber links and generated media.
 
 [System Architecture](ARCHITECTURE.md#aws-system-architecture) | [AI Processing Pipeline](ARCHITECTURE.md#ai-processing-pipeline) | [Example edition](ARCHITECTURE.md#example-edition) | [Feed and archive](ARCHITECTURE.md#feed-and-archive)
 
