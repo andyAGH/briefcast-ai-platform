@@ -4,20 +4,24 @@
 
 ![Python](https://img.shields.io/badge/Python-3.13%20%7C%203.14-3776AB) ![AWS](https://img.shields.io/badge/AWS-Serverless-232F3E) ![Bedrock](https://img.shields.io/badge/Amazon-Bedrock-007F86)
 
-BriefCast turns a day of technology reporting into personalised audio briefings. A listener subscribes once in Apple Podcasts. Each morning, the production workflow checks approved sources, groups related headlines and publishes only episodes that pass evidence, script and audio checks.
+BriefCast turns technology reporting into a personalised podcast for Apple Podcasts. Each morning, it reviews the previous 24 hours of news and decides whether the evidence supports a deep dive, a short roundup or no release.
 
-> **Public preview only.** I deploy the production application to AWS from a separate private repository.
+> **Public preview only.** I deploy BriefCast to AWS from a separate private repository. This repository contains a Python snapshot and offline tests. The diagrams describe the deployed system, including the research agent and roundup fallback, which are absent from this snapshot.
 
-This snapshot includes the Python implementation, architecture diagrams and offline tests. It excludes production credentials, publisher endpoints, private preferences, subscriber links and generated media.
-
-[System Architecture](ARCHITECTURE.md#aws-system-architecture) | [AI Processing Pipeline](ARCHITECTURE.md#ai-processing-pipeline) | [Example edition](ARCHITECTURE.md#example-edition) | [Feed and archive](ARCHITECTURE.md#feed-and-archive)
+[System Architecture](ARCHITECTURE.md#aws-system-architecture) | [AI Processing Pipeline](ARCHITECTURE.md#ai-processing-pipeline) | [Benchmark](ARCHITECTURE.md#example-edition) | [Feed and archive](ARCHITECTURE.md#feed-and-archive)
 
 ## From headlines to headphones
 
-1. **Find related stories.** Amazon Titan embeddings and cosine similarity group related headlines and match them to listener interests.
-2. **Check the reporting.** Qwen3 proposes episodes using publication history. GPT-OSS checks claims against the evidence and flags proposals for revision. A story can be skipped if the sources cannot support a script.
-3. **Publish verified episodes.** Amazon Polly narrates the scripts. The release function stores validated MP3s in S3 and records publication metadata in DynamoDB.
-4. **Serve the private feed.** API Gateway and Lambda return the latest seven days of episodes and support seeking through audio. Refreshing the feed never starts an AI job.
+1. **Find relevant stories.** Amazon Titan embeds headlines and listener interests. Python uses cosine similarity to group related coverage and rank it by relevance, freshness and source diversity.
+2. **Check the evidence.** Qwen3 proposes stories with publication history in view. A research agent searches permitted material for supporting excerpts and can try alternative stories. GPT-OSS independently checks the claims and each script paragraph.
+3. **Choose a format.** The workflow can release up to four deep dives lasting 3 to 5 minutes each. If none passes, it can assemble one roundup lasting 1 to 3 minutes from two verified stories. A failed roundup ends the run without publication.
+4. **Deliver the audio.** Amazon Polly narrates approved scripts with Jasmine. A separate API serves the last seven days of episodes from private storage. Refreshing the podcast never starts a new AI run.
+
+## Benchmark
+
+In a replay of **66 articles**, both long-form scripts failed verification. BriefCast used the supported facts to assemble **one 271-word roundup**. All six paragraphs passed. The replay ended before audio generation and publication.
+
+[See the candidate counts, estimated model costs and limitations](ARCHITECTURE.md#example-edition)
 
 ## Run the offline tests
 
@@ -29,9 +33,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests
 ```
 
-The tests use synthetic data and require no AWS credentials, news feeds or subscription links.
+The tests use synthetic data and require no AWS credentials, news feeds or subscription links. The saved production inputs for the benchmark are private.
 
-## Find the code
+## Explore the public snapshot
 
 | Directory | Responsibility |
 | --- | --- |
@@ -48,10 +52,6 @@ The [local preview](src/briefcast/preview/) and [manual edition handlers](src/br
 
 ## Security and deployment
 
-The offline tests use synthetic data. Deployment scripts target an existing AWS environment and can change permissions, start scheduled work and incur charges. Review the target account, region and resource names before running them. Use temporary credentials and keep deployment permissions separate from runtime roles.
+The production deployment uses private configuration. Running the offline tests is sufficient to explore this snapshot. Deployment scripts can change cloud resources and incur charges.
 
-Private subscription and media URLs grant access to anyone who has them. Keep request paths, headers and response bodies out of logs, screenshots and issue reports. If a link is exposed, rotate the affected credentials and replace the subscription.
-
-Run `python -m ops.build --help` in the activated environment to inspect offline packaging options. Live runs require private configuration and can publish to the feed.
-
-Keep source settings, preferences, subscription links, QR codes, credentials and generated media outside Git. Deployment archives can contain private configuration. Store them under the ignored `local/` directory.
+Treat subscription links, media links and QR codes as credentials. Keep them out of logs, screenshots and issue reports. Keep publisher settings, preferences, deployment archives and generated media outside Git.
